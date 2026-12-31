@@ -1,0 +1,886 @@
+/* 纸色、字体与基础控件 */
+:root {
+  --paper: #f6eddb;
+  --ink: #152235;
+  --red: #963a22;
+  --s: "Baskerville", "Iowan Old Style", "Palatino Linotype", "Times New Roman", "Songti SC", "Noto Serif CJK SC", "STSong", "SimSun", serif;
+  --c: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", serif;
+  --ui: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang SC", "Noto Sans CJK SC", system-ui, sans-serif;
+  --ar: .666667;
+  --extra: 0px;
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+html {
+  background: var(--paper);
+  color: var(--ink);
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  font: 16px/1.55 var(--s);
+  text-rendering: optimizeLegibility;
+}
+button, input, summary {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  gap: 9px;
+  border: 0;
+  background: none;
+  min-width: 44px;
+  min-height: 44px;
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+  opacity: .24;
+}
+svg, img {
+  display: block;
+}
+img {
+  max-width: 100%;
+  height: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+button svg, summary svg {
+  flex-shrink: 0;
+}
+.sr {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* 主画面与画框 */
+#room {
+  --sp: clamp(26px, 5vw, 96px);
+  display: grid;
+  grid-template-areas: "art tools" "art copy" "art turn";
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 36%);
+  grid-template-rows: auto 1fr auto;
+  column-gap: var(--sp);
+  align-items: center;
+  max-width: 1570px;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: clamp(24px, 4.5vh, 65px) 5.5vw;
+  margin: auto;
+}
+#tools, #turn, .controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+#tools, #turn, .controls, #toggle, #compare button, .gallerylabels {
+  font: 500 14px/1.3 var(--ui);
+}
+#tools {
+  grid-area: tools;
+  margin: 0 -6px 0 -2px;
+}
+#menu {
+  letter-spacing: .015em;
+  gap: 10px;
+}
+#lang {
+  letter-spacing: .06em;
+}
+#art {
+  grid-area: art;
+  min-width: 0;
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  margin: 0;
+  touch-action: pan-y pinch-zoom;
+}
+#frame {
+  --space: clamp(48px, 9vh, 130px);
+  position: relative;
+  width: min(100%, calc((100vh - var(--space) - var(--extra))*var(--ar)));
+  width: min(100%, calc((100svh - var(--space) - var(--extra))*var(--ar)));
+  aspect-ratio: var(--ar);
+  isolation: isolate;
+}
+#frame > button, .layer {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  display: block;
+  min-height: 0;
+}
+#frame > button {
+  cursor: zoom-in;
+}
+.plate {
+  width: 100%;
+  height: 100%;
+  display: block;
+  position: relative;
+}
+.plate > img {
+  height: 100%;
+  width: 100%;
+  object-fit: fill;
+}
+.plate > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* 《盐场》在同一画框内叠放两幅图，拖杆控制晨景的裁剪范围 */
+#pair {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  position: relative;
+  touch-action: pan-y;
+}
+#early {
+  z-index: 1;
+  clip-path: inset(0 calc(100% - var(--cut)) 0 0);
+}
+#divider {
+  position: absolute;
+  left: var(--cut);
+  height: 100%;
+  width: 2px;
+  inset-block: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: #fffaf0;
+  transform: translateX(-50%);
+}
+#divider > i {
+  position: absolute;
+  top: 74%;
+  left: 1px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: #fffaf0;
+  color: #1a2c37;
+}
+#divider.edge {
+  opacity: 0;
+}
+#split {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  position: absolute;
+  width: calc(100% + 44px);
+  height: 100%;
+  z-index: 3;
+  inset: 0 -22px;
+  cursor: ew-resize;
+  margin: 0;
+  border: 0;
+  outline: 0;
+  opacity: 0;
+  touch-action: pan-y;
+  direction: ltr;
+}
+#split::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 44px;
+  height: 44px;
+}
+#split::-moz-range-thumb {
+  width: 44px;
+  height: 44px;
+  border: 0;
+}
+#frame:has(#split:focus-visible) {
+  outline: 3px solid var(--ink);
+  outline-offset: 5px;
+}
+#compare {
+  height: var(--extra);
+  padding-top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: min(100%, 392px);
+  gap: 12px;
+}
+#compare button {
+  font-weight: 400;
+  color: var(--ink);
+  padding: 0 6px;
+  text-underline-offset: 6px;
+}
+#compare button[aria-pressed=true] {
+  color: var(--red);
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+}
+
+/* 标题、短句与画记 */
+#copy {
+  grid-area: copy;
+  min-width: 0;
+  margin: 40px 0;
+  max-width: 40em;
+}
+#genre {
+  font: 500 13px/1.4 var(--ui);
+  color: var(--red);
+  letter-spacing: .12em;
+  margin: 0 0 21px;
+}
+:lang(en) #genre {
+  letter-spacing: .065em;
+  font-size: 12px;
+  text-transform: uppercase;
+}
+h1, h2, p {
+  margin: 0;
+}
+h1 {
+  font: 600 clamp(40px, 4.65vw, 83px)/1.22 var(--c);
+  letter-spacing: .09em;
+}
+:lang(en) h1 {
+  font: 400 clamp(46px, 4.9vw, 82px)/.98 var(--s);
+  letter-spacing: -.04em;
+  text-wrap: balance;
+}
+#other {
+  display: block;
+  font: italic 23px/1.2 var(--s);
+  color: var(--red);
+  letter-spacing: 0;
+  margin-top: 5px;
+}
+:lang(en) #other {
+  font: 400 18px/1.55 var(--c);
+  letter-spacing: .18em;
+  margin-top: 13px;
+}
+#verse {
+  margin-top: clamp(25px, 4.1vh, 48px);
+  white-space: pre-line;
+  font: 400 clamp(18px, 1.39vw, 24px)/1.85 var(--c);
+  letter-spacing: .015em;
+  line-break: strict;
+  text-wrap: pretty;
+}
+:lang(en) #verse {
+  font: 400 clamp(22px, 1.68vw, 32px)/1.36 var(--s);
+  letter-spacing: 0;
+}
+#verse:empty {
+  margin-top: 0;
+}
+#room.cover #verse {
+  font: 400 clamp(31px, 2.9vw, 52px)/1.63 var(--c);
+  letter-spacing: .03em;
+  margin: 0;
+  text-wrap: balance;
+}
+:lang(en) #room.cover #verse {
+  font: 400 clamp(33px, 3.2vw, 54px)/1.17 var(--s);
+  letter-spacing: -.021em;
+  white-space: normal;
+}
+#room.cover #genre {
+  font: italic 21px/1.36 var(--s);
+  letter-spacing: .025em;
+  text-transform: none;
+}
+:lang(en) #room.cover #genre {
+  font: 400 19px/1.5 var(--c);
+  letter-spacing: .23em;
+}
+#notes {
+  margin-top: clamp(24px, 4.2vh, 50px);
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary {
+  cursor: pointer;
+  list-style: none;
+  width: fit-content;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 44px;
+  min-height: 44px;
+}
+#toggle {
+  color: var(--red);
+}
+details[open] .up {
+  display: none;
+}
+#bodycopy {
+  max-width: 33em;
+  padding: .6em 0 1.1em;
+  font: 400 17px/1.88 var(--c);
+  text-wrap: pretty;
+  line-break: strict;
+}
+:lang(en) #bodycopy {
+  font: 400 19.5px/1.5 var(--s);
+}
+#bodycopy p + p {
+  margin-top: .8em;
+}
+#bodycopy small {
+  display: block;
+  margin-top: 1.5rem;
+  font: 500 12px/1.55 var(--ui);
+  letter-spacing: .02em;
+  color: var(--red);
+}
+
+/* 翻页 */
+#turn {
+  grid-area: turn;
+}
+#num {
+  display: flex;
+  align-items: baseline;
+  gap: 11px;
+  font: 400 19px/1.3 var(--s);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+#num em {
+  font-weight: 400;
+  font-size: 15px;
+  opacity: .6;
+}
+#num span:first-child {
+  font-size: 25px;
+  color: var(--red);
+}
+#arrows {
+  display: flex;
+  align-items: center;
+  gap: clamp(18px, 2.1vw, 46px);
+}
+#arrows button {
+  min-width: 55px;
+}
+#arrows button svg {
+  width: 48px;
+  height: 21px;
+}
+#previous svg {
+  transform: rotate(180deg);
+}
+#next span:not(:empty) {
+  margin-right: 3px;
+  white-space: nowrap;
+}
+
+/* 目录与放大视图 */
+dialog {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  max-width: none;
+  max-height: none;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  color: var(--ink);
+  background: var(--paper);
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  background: var(--paper);
+}
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+.controls {
+  padding: 12px 4vw;
+  max-width: 1450px;
+  margin: auto;
+}
+#gallery .controls {
+  gap: clamp(5px, 1.4vw, 16px);
+}
+#companion {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin-left: auto;
+  color: var(--red);
+  font-size: clamp(12px, 3.2vw, 14px);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+#gallery .controls h2 {
+  font: 600 22px/1.4 var(--c);
+  letter-spacing: .08em;
+}
+:lang(en) #gallery .controls h2 {
+  font: 400 clamp(21px, 6.7vw, 26px)/1.4 var(--s);
+  letter-spacing: 0;
+}
+#catalogue {
+  display: grid;
+  width: min(90vw, 1240px);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 32px 2.3vw;
+  padding: 4vh 0 60px;
+  margin: auto;
+}
+#catalogue button {
+  min-width: 0;
+  display: block;
+  text-align: left;
+}
+#catalogue img {
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  width: 100%;
+  object-position: 50% 47%;
+  height: auto;
+}
+.mini {
+  position: relative;
+  display: block;
+}
+.mini img + img {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 0 0 50%);
+}
+#catalogue button[aria-current=page] .mini {
+  outline: 2px solid var(--red);
+  outline-offset: 5px;
+}
+#catalogue button[data-n="7"] img {
+  object-position: center 89%;
+}
+#catalogue button[data-n="6"] img {
+  object-position: center 26%;
+}
+.gallerylabels {
+  display: flex;
+  align-items: baseline;
+  font: 500 16px/1.4 var(--c);
+  margin-top: 12px;
+  gap: 11px;
+}
+.gallerylabels i {
+  font: italic 16px/1 var(--s);
+  color: var(--red);
+}
+:lang(en) .gallerylabels {
+  font: 400 18px/1.28 var(--s);
+}
+#large {
+  background: #11171a;
+  color: #fff8eb;
+}
+#large[open] {
+  display: flex;
+  flex-direction: column;
+}
+#large .controls {
+  display: flex;
+  gap: 28px;
+  flex: none;
+  margin: 0 auto;
+  width: 100%;
+  padding-block: 8px;
+}
+#large h2 {
+  flex: 1;
+  font: 400 18px/1.3 var(--s);
+}
+#contact {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: grid;
+}
+#blown {
+  margin: auto;
+  width: min(100vw, calc((100dvh - 62px)*var(--ar)));
+  aspect-ratio: var(--ar);
+}
+#blown.bigger {
+  width: max(115vw, min(1820px, calc(145dvh*var(--ar))));
+}
+#contact #blown .plate {
+  cursor: zoom-in;
+}
+#contact #blown.bigger .plate {
+  cursor: zoom-out;
+}
+#blown img {
+  max-width: none;
+}
+
+/* 大屏目录 */
+@media (min-width: 1041px) {
+  #catalogue {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: min(85vw, max(752px, calc(129svh - 220px)));
+    column-gap: 2.8vw;
+    row-gap: clamp(16px, 2.6vh, 35px);
+    padding: 2.5vh 0 45px;
+  }
+  #catalogue img {
+    aspect-ratio: 1.51;
+    object-position: 50% 44%;
+  }
+  #catalogue button[data-n="0"] img {
+    object-position: 50% 73%;
+  }
+  #catalogue button[data-n="4"] img {
+    object-position: 50% 11%;
+  }
+  #catalogue button[data-n="5"] img {
+    object-position: 50% 56%;
+  }
+  #catalogue button[data-n="6"] img {
+    object-position: 50% 40%;
+  }
+  #catalogue button[data-n="7"] img {
+    object-position: 50% 96%;
+  }
+  #catalogue button[data-n="8"] img {
+    object-position: 50% 31%;
+  }
+  #catalogue .gallerylabels {
+    margin: 9px 0 0;
+  }
+}
+@media (hover: hover) {
+  button:hover:not(:disabled), summary:hover {
+    color: var(--red);
+  }
+  #large button:hover {
+    color: #ffcb8d;
+  }
+}
+@media (max-width: 1040px) {
+  #catalogue {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* 窄屏与竖屏 */
+@media (max-width: 810px), (max-aspect-ratio: 9/10) {
+  #room {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    max-width: 680px;
+    padding: env(safe-area-inset-top) clamp(18px, 5.3vw, 40px) calc(10px + env(safe-area-inset-bottom));
+    min-height: 100svh;
+  }
+  #tools {
+    min-height: 58px;
+  }
+  #art {
+    width: 100%;
+    flex: auto;
+    justify-content: center;
+  }
+  #frame {
+    --space: calc(308px + env(safe-area-inset-top) + env(safe-area-inset-bottom));
+    width: min(100%, max(223px, calc((100svh - var(--space) - var(--extra))*var(--ar))));
+  }
+  #room.cover #frame {
+    --space: calc(244px + env(safe-area-inset-top) + env(safe-area-inset-bottom));
+  }
+  #room.reed #frame {
+    --space: clamp(248px, 36vw, 296px);
+  }
+  #room.salt #frame {
+    --space: 274px;
+  }
+  #room.salt #art {
+    flex: 0 0 auto;
+    margin-block: auto;
+  }
+  #room.salt #copy {
+    margin: 2vh 0 auto;
+  }
+  #copy {
+    margin: 21px 0 4px;
+    max-width: none;
+    position: relative;
+    display: grid;
+    grid-template-areas: "title genre" "verse verse" "notes notes";
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+  }
+  #room.cover #copy {
+    display: block;
+    margin: 18px 0 5px;
+  }
+  #room.cover #genre {
+    display: none;
+  }
+  #titles {
+    grid-area: title;
+  }
+  h1 {
+    font-size: clamp(28px, 6.7vw, 42px);
+    letter-spacing: .055em;
+  }
+  #other {
+    font-size: 17.5px;
+    margin-top: 2px;
+  }
+  :lang(en) h1 {
+    font-size: clamp(32px, 7.2vw, 45px);
+    letter-spacing: -.035em;
+    line-height: 1.06;
+    text-wrap: balance;
+  }
+  :lang(en) #other {
+    display: none;
+  }
+  #genre {
+    grid-area: genre;
+    font-size: 12px;
+    margin: 0 0 0 14px;
+    letter-spacing: .05em;
+  }
+  :lang(en) #genre {
+    display: none;
+  }
+  :lang(en) #copy {
+    display: block;
+  }
+  #verse {
+    grid-area: verse;
+    margin-top: 12px;
+    font-size: clamp(16px, 3.9vw, 20px);
+    line-height: 1.72;
+    letter-spacing: 0;
+  }
+  :lang(en) #verse {
+    font-size: 21px;
+    line-height: 1.3;
+  }
+  #room.cover #verse {
+    font-size: clamp(19px, 4.9vw, 28px);
+    line-height: 1.46;
+    letter-spacing: 0;
+  }
+  :lang(en) #room.cover #verse {
+    font-size: clamp(22px, 5.45vw, 29px);
+  }
+  #notes {
+    grid-area: notes;
+    margin: 6px 0 0;
+  }
+  #room.cover #notes {
+    margin: 0;
+    position: static;
+  }
+  .cover #toggle {
+    position: absolute;
+    right: 0;
+    top: 0;
+  }
+  :lang(en) .cover #verse {
+    padding-right: 92px;
+  }
+  #bodycopy {
+    font-size: 16px;
+  }
+  #turn {
+    min-height: 50px;
+  }
+  #arrows button svg {
+    width: 41px;
+  }
+  #art img {
+    touch-action: pan-y pinch-zoom;
+  }
+  #compare {
+    padding-top: 4px;
+  }
+  #catalogue {
+    width: 90vw;
+    padding-top: 12px;
+    gap: 26px 4vw;
+  }
+  .gallerylabels {
+    font-size: 14.5px;
+    gap: 6px;
+    display: block;
+  }
+  .gallerylabels i {
+    display: block;
+    font-size: 13px;
+    margin-bottom: 4px;
+  }
+  :lang(en) .gallerylabels {
+    font-size: 16px;
+  }
+  #large .controls {
+    gap: 16px;
+  }
+}
+@media (max-width: 350px) {
+  #room {
+    padding-inline: 14px;
+  }
+  #turn {
+    gap: 4px;
+  }
+  #arrows {
+    gap: 4px;
+  }
+  #catalogue .gallerylabels {
+    font-size: 13px;
+  }
+  #frame {
+    --space: 286px;
+  }
+}
+
+/* 竖屏中的横幅画作在标题下方铺开 */
+@media (max-width: 810px) and (min-height: 531px), (max-aspect-ratio: 9/10) and (min-height: 531px) {
+  #room:is(.red, .salt) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "tools tools" "title genre" "art art" "verse verse" "notes notes" "turn turn";
+    grid-template-rows: auto minmax(102px, 1fr) auto minmax(92px, 1fr) auto auto;
+    align-items: center;
+  }
+  #room:is(.red, .salt) #copy {
+    display: contents;
+  }
+  #room:is(.red, .salt) #genre {
+    margin-top: 2px;
+  }
+  #room:is(.red, .salt) #art {
+    margin: 0;
+  }
+  #room:is(.red, .salt) #frame {
+    width: min(100vw, 710px);
+  }
+  #room:is(.red, .salt) #verse {
+    margin: 12px 0 2px;
+    line-height: 1.82;
+    font-size: clamp(16.5px, 4.15vw, 22px);
+  }
+  :lang(en) #room:is(.red, .salt) #verse {
+    font-size: clamp(20px, 5.4vw, 28px);
+    line-height: 1.35;
+  }
+  #room:is(.red, .salt) #notes {
+    margin: 0 0 5px;
+  }
+  #room:is(.red, .salt) h1 {
+    font-size: clamp(34px, 8vw, 50px);
+  }
+  #room:is(.red, .salt) #other {
+    font-size: 19px;
+  }
+  #room.salt #compare {
+    max-width: 90vw;
+  }
+}
+
+/* 手机横屏 */
+@media (orientation: landscape) and (max-height: 530px) and (min-width: 610px) {
+  #room {
+    display: grid;
+    grid-template-columns: minmax(245px, 49%) 1fr;
+    column-gap: 30px;
+    padding: 10px 24px;
+    max-width: none;
+  }
+  #tools {
+    min-height: 44px;
+  }
+  #frame, #room.cover #frame, #room.reed #frame, #room.salt #frame {
+    --space: 32px;
+    width: min(100%, calc((100svh - var(--space) - var(--extra))*var(--ar)));
+  }
+  #copy, #room.salt #copy, #room.cover #copy {
+    display: block;
+    margin: 22px 0 10px;
+  }
+  #genre, #room.cover #genre {
+    display: none;
+  }
+  #room.cover #verse, :lang(en) #room.cover #verse {
+    font-size: 24px;
+    line-height: 1.32;
+    padding-right: 0;
+  }
+  #room h1 {
+    font-size: 32px;
+  }
+  #other {
+    font-size: 16px;
+  }
+  #verse, :lang(en) #verse {
+    font-size: 18px;
+    line-height: 1.45;
+    margin-top: 11px;
+  }
+  .cover #toggle {
+    position: static;
+  }
+  #notes {
+    margin-top: 6px;
+  }
+}
+@media (forced-colors: active) {
+  #divider {
+    background: CanvasText;
+  }
+  #divider > i {
+    background: Canvas;
+    color: CanvasText;
+    border: 1px solid;
+  }
+  #split:focus {
+    outline: 2px solid;
+  }
+  #frame:has(#split:focus-visible) {
+    outline: 2px solid CanvasText;
+  }
+}

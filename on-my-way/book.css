@@ -1,0 +1,125 @@
+* { box-sizing: border-box; }
+:root {
+  --head: 56px;
+  --turn: 52px;
+  --height: 100vh;
+  --paper: min(100%, 640px, (var(--height) - var(--head) - var(--turn)) * 2 / 3);
+}
+@supports (height: 100svh) { :root { --height: 100svh; } }
+body {
+  margin: 0;
+  background: #fbf6e9;
+  color: #152d32;
+  font: 15px system-ui, sans-serif;
+}
+header, footer, nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: min(100%, 680px);
+  margin-inline: auto;
+  padding-inline: 16px;
+  gap: 12px;
+  height: var(--head);
+}
+h1 { margin: 0 auto 0 0; font: bold 22px "Songti SC", "STSong", serif; letter-spacing: .14em; }
+a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-underline-offset: 5px; }
+a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+main:focus-visible { outline: 2px solid #88452a; outline-offset: -2px; }
+main {
+  height: calc(var(--height) - var(--head));
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+}
+section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  scroll-snap-align: start;
+}
+nav {
+  width: max(min(100%, 320px), var(--paper));
+  height: var(--turn);
+  padding-inline: 12px;
+}
+nav a:first-child, nav a:last-child { flex: 1; }
+nav a:last-child { justify-content: flex-end; }
+.page-link { min-width: 44px; justify-content: center; color: #803a23; font-variant-numeric: tabular-nums; }
+
+/* 画册的版心为 480 × 720，题字和留白随纸宽等比变化。 */
+figure {
+  margin: 0;
+  width: var(--paper);
+  flex: none;
+  aspect-ratio: 2 / 3;
+  position: relative;
+  container-type: inline-size;
+  overflow: hidden;
+  background: #f7f1e4;
+  color: #152f34;
+  font-family: "Songti SC", "STSong", "Noto Serif CJK SC", serif;
+}
+img { display: block; width: 100%; height: auto; }
+figcaption, figcaption span {
+  position: absolute;
+  inset-inline: 0;
+  text-align: center;
+  white-space: nowrap;
+}
+figcaption {
+  top: 91.1%;
+  transform: translateY(-50%);
+  font-size: 4.7cqw;
+  line-height: 1.61;
+  letter-spacing: .18cqw;
+}
+#p1 figcaption {
+  top: 11.4%;
+  transform: none;
+  font-size: 20.83cqw;
+  line-height: 1.1;
+  letter-spacing: 4.9cqw;
+  padding-left: 4.9cqw;
+}
+#p1 small { display: block; margin-left: -4.9cqw; margin-top: 3.1cqw; font: italic 5cqw/1 Baskerville, Georgia, serif; letter-spacing: .08cqw; color: #963c23; }
+#p2 figure { background: #fcf4e6; color: #482a26; }
+#p2 img { position: absolute; top: 26.806%; }
+#p2 figcaption, #p8 figcaption { top: 0; bottom: 0; transform: none; }
+#p2 span:first-child { top: 12.1%; }
+#p2 span:last-child { top: 81.55%; }
+#p3 figure { background: #f8f4e7; color: #192f2c; }
+#p4 figure { background: #f2f2ed; color: #273d51; }
+#p5 figure { background: #f9f4e5; color: #1d332d; }
+#p6 figure { background: #f8ebe4; color: #4d333c; }
+#p7 figure, #p8 figure { background: #152639; color: #fcf2d8; }
+#p3 figcaption, #p6 figcaption, #p7 figcaption, #p8 figcaption { font-size: 4.9cqw; }
+#p8 figcaption span:first-child { top: 19.6%; color: #fff2d5; }
+#p8 figcaption span:last-child { top: 74.25%; color: #ffd4a2; }
+.detail {
+  display: block;
+  position: absolute;
+  top: 36.806%;
+  left: 31.042%;
+  width: 37.917%;
+  aspect-ratio: 1;
+  overflow: hidden;
+}
+.detail img { position: absolute; inset: -161.2% auto auto -29.35%; width: 386.1%; }
+
+/* 长图与逐页阅读共用同一套画和题字。 */
+.to-book, footer { display: none; }
+body:target .to-long, body:target nav { display: none; }
+body:target .to-book, body:target footer { display: flex; }
+body:target main { height: auto; overflow: visible; }
+body:target section { height: auto; }
+body:target figure { width: min(100%, 640px); }
+@media (max-width: 480px) {
+  body { font-size: 14px; }
+  header, footer { gap: 14px; padding-inline: 5vw; }
+}
+@media (max-width: 350px) {
+  header, footer { gap: 10px; }
+  h1 { font-size: 19px; }
+}
